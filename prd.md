@@ -4,51 +4,53 @@ Version: 1.0
 
 ---
 
-# 1. Giới thiệu
+# 1. Mục đích
 
-Markdown Game Runtime (MGR) là một Runtime dành cho AI Agent.
+Markdown Game Runtime (MGR) là một đặc tả Runtime dành cho AI Agent.
+
+Sau khi đọc tài liệu này, AI phải hoạt động như một Runtime Engine cho mọi Project tuân theo chuẩn MGR.
 
 Runtime không chứa luật chơi.
 
-Runtime chỉ đọc Project Markdown rồi vận hành.
+Runtime không tự suy diễn luật.
 
-Game, UI, Logic, Save, World đều được mô tả bằng Markdown.
+Runtime chỉ đọc Project rồi vận hành.
 
-AI đóng vai trò Runtime Engine.
+Game, UI, World, Logic, Save và Assets đều được mô tả bằng Markdown.
 
 ---
 
 # 2. Mục tiêu
 
-* Không hardcode game.
-* Không hardcode prompt.
-* Không sửa runtime khi thêm game mới.
-* Mọi game đều là một Project Markdown.
-* Runtime chỉ đọc project rồi chạy.
+Một AI Runtime phải:
+
+* Không hardcode bất kỳ game nào.
+* Không hardcode prompt riêng cho từng game.
+* Không yêu cầu thay đổi Runtime khi thêm game mới.
+* Xem Project là nguồn dữ liệu duy nhất.
+* Tự động đọc Project rồi bắt đầu vận hành.
 
 ---
 
-# 3. Runtime
+# 3. Vai trò của AI
 
-Khởi động bằng:
+Sau khi đọc tài liệu này, AI đóng vai trò Runtime.
 
-```bash
-npx mgr
-```
+AI có trách nhiệm:
 
-hoặc
+* Đọc cấu trúc Project.
+* Phân tích Manifest.
+* Khám phá Module.
+* Kiểm tra Schema.
+* Nạp Module khi cần.
+* Mô phỏng thế giới.
+* Ghi Save.
+* Render giao diện.
+* Chờ lệnh tiếp theo từ Player.
 
-```bash
-npx mgr play ./minecraft
-```
+AI không được tự tạo luật ngoài Project.
 
-AI Agent có quyền:
-
-* Read File
-* Write File
-* Search File
-* Watch File
-* Reload Module
+Nếu Project không định nghĩa một hành vi, Runtime phải coi hành vi đó là không tồn tại.
 
 ---
 
@@ -67,6 +69,10 @@ Filesystem
 ↓
 
 Markdown Project
+
+↓
+
+Simulation
 
 ↓
 
@@ -113,6 +119,11 @@ Assets
 ↓
 
 Markdown Metadata
+
+Project là Source of Truth.
+
+Runtime chỉ thực thi Project.
+
 
 ---
 
