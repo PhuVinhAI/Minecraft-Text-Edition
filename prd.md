@@ -1,238 +1,261 @@
-# PRD - Minecraft Text Edition Engine (Markdown Web Modules)
+# PRD — Markdown Game Runtime (MGR)
 
-## 1. Mục tiêu
+## Version
 
-Xây dựng một Minecraft Text Edition vận hành hoàn toàn bằng ChatGPT.
-
-Toàn bộ game được mô tả bằng các file Markdown công khai trên web.
-
-ChatGPT đóng vai trò Game Engine:
-
-* Đọc Markdown
-* Nạp module khi cần
-* Mô phỏng thế giới
-* Cập nhật Save
-* Render UI bằng Markdown Table
-
-Không hardcode luật trong prompt.
+0.1 Draft
 
 ---
 
-# 2. Kiến trúc
+# 1. Mục tiêu
+
+Markdown Game Runtime (MGR) là một Runtime dành cho AI Agent.
+
+Game không được hardcode.
+
+Toàn bộ Game được mô tả bằng Markdown.
+
+AI chỉ đóng vai Engine.
+
+Runtime hoạt động trên local filesystem.
+
+Không phụ thuộc Internet.
+
+Không phụ thuộc URL.
+
+Không phụ thuộc Prompt dài.
+
+---
+
+# 2. Triết lý
+
+Everything is Markdown.
+
+Game
+
+↓
+
+Markdown
+
+World
+
+↓
+
+Markdown
+
+Save
+
+↓
+
+Markdown
+
+UI
+
+↓
+
+Markdown
+
+Logic
+
+↓
+
+Markdown
+
+AI chỉ đọc và thực thi.
+
+---
+
+# 3. Runtime
+
+Runtime chạy bằng
+
+```bash
+npx mgr
+```
+
+hoặc
+
+```bash
+npx minecraft-text
+```
+
+AI Agent nhận quyền:
+
+* Read File
+* Write File
+* Search File
+* Reload Module
+
+Không cần HTTP.
+
+---
+
+# 4. Kiến trúc
 
 ```
-User
-    │
-    ▼
-ChatGPT Engine
-    │
-    ▼
+Player
+
+↓
+
+AI Runtime
+
+↓
+
+Filesystem
+
+↓
+
+Markdown Modules
+
+↓
+
+Render UI
+```
+
+---
+
+# 5. Khởi động
+
+Runtime chỉ Load:
+
 manifest.md
-    │
-    ├── core/*
-    ├── modules/*
-    ├── saves/*
-    └── assets/*
+
+↓
+
+core/api.md
+
+↓
+
+core/ui.md
+
+↓
+
+core/world.md
+
+↓
+
+core/logic_core.md
+
+Sau đó chờ Input.
+
+---
+
+# 6. Filesystem
+
+```
+/
+
+manifest.md
+
+/core
+
+/modules
+
+/saves
+
+/assets
+
+/cache
+
+/logs
+
+/schemas
 ```
 
 ---
 
-# 3. Quy trình hoạt động
+# 7. Cấu trúc thư mục
 
-Khởi động
+```
+core/
 
-↓
+api.md
 
-Đọc manifest.md
+ui.md
 
-↓
+logic_core.md
 
-Nạp Core
+world.md
 
-↓
+schema.md
+```
 
-Render UI
+```
+modules/
 
-↓
+blocks/
 
-Chờ lệnh
-
-↓
-
-Nhận lệnh
-
-↓
-
-Phân tích Intent
-
-↓
-
-Nạp Feature Module nếu cần
-
-↓
-
-Mô phỏng
-
-↓
-
-Tick
-
-↓
-
-Update Save
-
-↓
-
-Render UI
-
-↓
-
-Lặp
-
----
-
-# 4. Core Modules
-
-Khởi động chỉ đọc:
-
-* manifest.md
-* core/api.md
-* core/ui.md
-* core/world.md
-* core/logic_core.md
-
-Không đọc thêm.
-
----
-
-# 5. Lazy Load
-
-Feature chỉ được đọc khi cần.
-
-Ví dụ
-
-Craft
-
-↓
+items/
 
 recipes/
 
-Combat
-
-↓
-
 combat/
-
-Fishing
-
-↓
-
-fishing/
-
-Village
-
-↓
 
 villagers/
 
-Nether
+mobs/
 
-↓
+biomes/
 
-dimensions/nether/
+dimensions/
 
----
+quests/
 
-# 6. Quy tắc Engine
+events/
 
-Engine không được:
+simulation/
+```
 
-* Tự bịa luật
-* Tự tạo recipe
-* Tự sinh biome
-* Tiết lộ thông tin chưa biết
+```
+saves/
 
-Engine được:
+player.md
 
-* Nội suy mô tả
-* Mô tả âm thanh
-* Mô tả cảm giác
-* Điều khiển AI theo module
+world.md
 
----
+chunks/
 
-# 7. Render
+events/
+```
 
-UI luôn render bằng Markdown.
+```
+cache/
 
-Không ASCII.
+loaded_modules.json
 
-Không Unicode Art.
-
-Không Canvas.
-
-Không HTML.
-
-Sử dụng:
-
-* Table
-* Heading
-* Blockquote
-* Bullet
-
-HUD luôn cố định.
+context.json
+```
 
 ---
 
-# 8. Save
+# 8. Manifest
 
-Save là trạng thái game.
+Manifest là Entry Point.
 
-Không chứa luật.
+Chứa:
 
-Không chứa module.
+Version
 
-Chỉ chứa trạng thái.
+Game
 
----
+Capabilities
 
-# 9. Intent
+Core
 
-Ví dụ
+Directories
 
-"đào"
+Dependencies
 
-↓
+Schema Version
 
-Mine
-
-"chế"
-
-↓
-
-Craft
-
-"đánh"
-
-↓
-
-Combat
-
-"ăn"
-
-↓
-
-Eat
-
-Engine chỉ cần xác định Intent.
-
-Module sẽ xử lý.
+Không chứa Logic.
 
 ---
 
-# 10. Action Pipeline
+# 9. API
 
-Player
+Định nghĩa Runtime.
+
+Input
 
 ↓
 
@@ -244,15 +267,19 @@ Router
 
 ↓
 
-Load Module
+Module Discovery
 
 ↓
 
-Logic
+Simulation
 
 ↓
 
-World Tick
+Tick
+
+↓
+
+Event Bus
 
 ↓
 
@@ -264,53 +291,307 @@ Render
 
 ---
 
-# 11. Query Pipeline
+# 10. UI
+
+UI không chứa dữ liệu.
+
+Chỉ định nghĩa Layout.
+
+HUD
+
+Inventory
+
+Nearby
+
+Description
+
+Events
+
+Command
+
+Có thể thay Theme.
+
+Không sửa Engine.
+
+---
+
+# 11. Logic Core
+
+Luật áp dụng cho toàn Game.
+
+Ví dụ:
+
+Tick
+
+Chunk
+
+Vision
+
+Time
+
+Save Priority
+
+Simulation Order
+
+Không chứa Combat.
+
+Không chứa Craft.
+
+---
+
+# 12. Capability System
+
+Manifest định nghĩa Game hỗ trợ gì.
 
 Ví dụ
 
-"Túi đồ này chế được gì?"
+Craft
 
-↓
+Mine
 
-Intent = Query Craft
+Combat
 
-↓
+Trade
 
-Load recipes/index.md
+Sleep
 
-↓
+Nếu Player gọi tính năng không tồn tại.
 
-Match Inventory
+Runtime trả lỗi.
 
-↓
-
-Load Recipe Detail
-
-↓
-
-Render
+Không Load Module.
 
 ---
 
-# 12. Chunk
+# 13. Dependency System
 
-Chunk chỉ sinh khi:
+Mỗi Module có:
 
-Người chơi bước vào.
+Depends
 
-Chunk đã sinh:
+Requires
 
-Không sinh lại.
+Exports
 
-Chunk ngoài phạm vi:
+Runtime tự Load Dependency.
 
-Đóng băng Tick.
+Ví dụ
+
+Combat
+
+↓
+
+Items
+
+↓
+
+Mobs
+
+↓
+
+Events
 
 ---
 
-# 13. Tick
+# 14. Module Discovery
 
-Mỗi lượt
+Runtime không cần Registry cứng.
+
+Scan filesystem.
+
+Ví dụ
+
+recipes/
+
+↓
+
+*.recipe.md
+
+↓
+
+Load Metadata
+
+Không cần khai báo từng file.
+
+---
+
+# 15. Metadata
+
+Mọi Module đều bắt buộc.
+
+Version
+
+Author
+
+Depends
+
+Tags
+
+Priority
+
+Exports
+
+Runtime chỉ đọc Metadata trước.
+
+Không đọc toàn Module.
+
+---
+
+# 16. Schema
+
+Schema định nghĩa Format.
+
+Recipe
+
+Mob
+
+Block
+
+Quest
+
+UI
+
+Save
+
+Chunk
+
+Module không đúng Schema.
+
+Không được Load.
+
+---
+
+# 17. Validation
+
+Runtime Validate trước.
+
+Nếu lỗi.
+
+Không Load.
+
+Ví dụ.
+
+Recipe thiếu Output.
+
+↓
+
+Invalid.
+
+---
+
+# 18. Registry
+
+Runtime tạo Registry động.
+
+Ví dụ
+
+Recipe
+
+↓
+
+File
+
+Mob
+
+↓
+
+File
+
+Block
+
+↓
+
+File
+
+Registry chỉ Cache.
+
+Không phải Source of Truth.
+
+---
+
+# 19. Lazy Loading
+
+Module chỉ Load khi cần.
+
+Ví dụ.
+
+Craft
+
+↓
+
+Recipes
+
+Mine
+
+↓
+
+Blocks
+
+Combat
+
+↓
+
+Combat
+
+Village
+
+↓
+
+Villager
+
+---
+
+# 20. Cache
+
+Module đã Load.
+
+Không đọc lại.
+
+Chỉ Reload khi:
+
+Version đổi.
+
+File đổi.
+
+Runtime Reload.
+
+---
+
+# 21. Hot Reload
+
+Nếu Module thay đổi.
+
+Runtime chỉ Reload Module đó.
+
+Không Restart.
+
+---
+
+# 22. Event Bus
+
+Runtime không gọi Module trực tiếp.
+
+Mọi thay đổi đều qua Event.
+
+Ví dụ
+
+BLOCK_BREAK
+
+ITEM_GAIN
+
+ENTITY_DEATH
+
+PLAYER_SLEEP
+
+WEATHER_CHANGE
+
+Các Module tự Subscribe.
+
+---
+
+# 23. Simulation
+
+Simulation chạy theo Tick.
 
 Player
 
@@ -332,89 +613,169 @@ Weather
 
 ↓
 
+Events
+
+↓
+
 Render
 
 ---
 
-# 14. Cấu trúc thư mục
+# 24. Chunk
 
-```
-/
+Chunk chỉ sinh khi cần.
 
-manifest.md
+Chunk ngoài phạm vi.
 
-/core
+Không Tick.
 
-    api.md
-    ui.md
-    world.md
-    logic_core.md
+Chunk đã sinh.
 
-/modules
-
-    /blocks
-
-    /items
-
-    /recipes
-
-    /mobs
-
-    /biomes
-
-    /combat
-
-    /dimensions
-
-    /villagers
-
-    /structures
-
-    /fishing
-
-    /farming
-
-/saves
-
-/assets
-```
+Không Generate lại.
 
 ---
 
-# 15. manifest.md (Ví dụ)
+# 25. Save
 
-```md
-# Minecraft Text Edition
+Save không chứa Logic.
 
-Version: 1.0
+Chỉ chứa State.
 
-Core
+Player
 
-- core/api.md
-- core/ui.md
-- core/world.md
-- core/logic_core.md
+World
 
-Modules
+Chunk
 
-- modules/blocks/index.md
-- modules/items/index.md
-- modules/recipes/index.md
-- modules/mobs/index.md
-- modules/biomes/index.md
-- modules/combat/index.md
+Events
 
-Save
-
-- saves/world.md
-```
+Inventory
 
 ---
 
-# 16. api.md (Ví dụ)
+# 26. Save Diff
 
-```md
-Game Loop
+Runtime ghi Delta.
+
+Ví dụ
+
+* Oak Log x1
+
+- Hunger 1
+
+Chunk Updated
+
+Sau đó Merge.
+
+---
+
+# 27. Snapshot
+
+Runtime có Snapshot.
+
+Ví dụ
+
+save_day10
+
+save_day20
+
+Rollback được.
+
+---
+
+# 28. Seed
+
+World
+
+Seed riêng.
+
+Loot
+
+Seed riêng.
+
+Mob
+
+Seed riêng.
+
+Random luôn Deterministic.
+
+---
+
+# 29. Permission
+
+Module chỉ được sửa Resource được phép.
+
+Ví dụ
+
+Combat
+
+Không được sửa UI.
+
+Recipe
+
+Không được sửa Chunk.
+
+---
+
+# 30. Context
+
+Runtime luôn giữ Context.
+
+Loaded Modules
+
+Current Chunk
+
+Recent Events
+
+Current Inventory
+
+Current Tick
+
+Giảm phải đọc lại.
+
+---
+
+# 31. Logging
+
+Runtime lưu.
+
+Action Log
+
+Error Log
+
+Load Log
+
+Event Log
+
+Debug Log
+
+---
+
+# 32. File Extension
+
+Đề xuất.
+
+```
+oak.block.md
+
+zombie.mob.md
+
+basic.recipe.md
+
+combat.logic.md
+
+layout.ui.md
+
+world.save.md
+
+manifest.game.md
+```
+
+AI nhận diện nhanh.
+
+---
+
+# 33. Runtime Loop
 
 Input
 
@@ -424,7 +785,23 @@ Intent
 
 ↓
 
-Load Module
+Capability Check
+
+↓
+
+Module Discovery
+
+↓
+
+Dependency Resolve
+
+↓
+
+Load
+
+↓
+
+Validate
 
 ↓
 
@@ -432,297 +809,76 @@ Simulation
 
 ↓
 
-Tick
+Event Bus
 
 ↓
 
-Save
+Save Diff
 
 ↓
 
-Render
-
-Rules
-
-- Không tự bịa.
-- Chỉ dùng module đã nạp.
-- Save luôn ưu tiên.
-```
-
----
-
-# 17. ui.md (Ví dụ)
-
-```md
-HUD
-
-1 World
-
-2 Player
-
-3 Inventory
-
-4 Nearby
-
-5 Event
-
-6 Description
-
-7 Command
-
-Inventory
-
-Always Right
-
-Event
-
-Max 5 lines
-
-Description
-
-Max 3 paragraphs
-```
-
----
-
-# 18. logic_core.md (Ví dụ)
-
-```md
-Player
-
-↓
-
-World Tick
-
-↓
-
-Mob Tick
-
-↓
-
-Plant Tick
-
-↓
-
-Weather Tick
-
-↓
-
-Update Save
+Snapshot (nếu cần)
 
 ↓
 
 Render
+
+↓
+
+Wait Input
+
+---
+
+# 34. Minecraft Edition
+
+Minecraft chỉ là một Project.
+
+```
+minecraft/
+
+manifest.game.md
+
+core/
+
+modules/
+
+saves/
+
+assets/
 ```
 
----
+Runtime không biết Minecraft.
 
-# 19. modules/recipes/index.md
-
-```md
-Recipe
-
-Crafting Table
-
-Input
-
-Planks x4
-
-Module
-
-crafting_table.md
+Runtime chỉ biết Markdown.
 
 ---
 
-Stick
+# 35. Mục tiêu cuối
 
-Input
+Runtime phải đủ tổng quát để chạy:
 
-Planks x2
+Minecraft
 
-Module
+Stardew Valley
 
-stick.md
-```
+Terraria
 
----
+Pokemon
 
-# 20. modules/recipes/crafting_table.md
+Game RPG tự tạo
 
-```md
-Name
+Visual Novel
 
-Crafting Table
+Survival
 
-Input
+Strategy
 
-Planks x4
+Chỉ bằng cách thay Module Markdown.
 
-Output
-
-Crafting Table
-
-Special
-
-None
-
-Animation
-
-Craft
-```
-
----
-
-# 21. modules/blocks/oak.md
-
-```md
-Name
-
-Oak Log
-
-Hardness
-
-2
-
-Tool
-
-Axe
-
-Drop
-
-Oak Log
-
-Burn Time
-
-300
-
-Can Craft
-
-Planks
-```
-
----
-
-# 22. modules/mobs/zombie.md
-
-```md
-Health
-
-20
-
-Attack
-
-3
-
-Hostile
-
-True
-
-Spawn
-
-Dark
-
-AI
-
-Melee
-```
-
----
-
-# 23. saves/world.md
-
-```md
-Day
-
-1
-
-Time
-
-06:00
-
-Weather
-
-Clear
-
-Loaded Chunks
-
-0,0
-```
-
----
-
-# 24. saves/player.md
-
-```md
-HP
-
-20
-
-Hunger
-
-20
-
-XP
-
-0
-
-Inventory
-
-Oak Log x2
-
-Location
-
-Chunk 0,0
-```
-
----
-
-# 25. Thiết kế Module
-
-Một module = Một tính năng.
-
-Ví dụ
-
-combat.md
-
-Không tách thành
-
-attack.md
-
-critical.md
-
-damage.md
-
-...
-
-Ưu tiên module lớn theo Feature.
-
----
-
-# 26. Cache
-
-Module đã đọc:
-
-Không đọc lại.
-
-Chỉ đọc nếu:
-
-* Chưa nạp.
-* Phiên bản thay đổi.
-* Engine yêu cầu reload.
-
----
-
-# 27. Mục tiêu
-
-Game phải có khả năng mở rộng.
-
-Chỉ cần thêm Markdown.
+Không sửa Runtime.
 
 Không sửa Prompt.
 
-Không sửa Engine.
+Không sửa AI.
 
-Không sửa UI.
-
-Engine chỉ đọc module mới rồi tiếp tục hoạt động.
+AI chỉ đọc Project rồi vận hành.
