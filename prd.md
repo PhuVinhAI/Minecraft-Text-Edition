@@ -1,32 +1,80 @@
 # PRD — Markdown Game Runtime (MGR)
 
-## Version
-
-0.1 Draft
+Version: 1.0
 
 ---
 
-# 1. Mục tiêu
+# 1. Giới thiệu
 
 Markdown Game Runtime (MGR) là một Runtime dành cho AI Agent.
 
-Game không được hardcode.
+Runtime không chứa luật chơi.
 
-Toàn bộ Game được mô tả bằng Markdown.
+Runtime chỉ đọc Project Markdown rồi vận hành.
 
-AI chỉ đóng vai Engine.
+Game, UI, Logic, Save, World đều được mô tả bằng Markdown.
 
-Runtime hoạt động trên local filesystem.
-
-Không phụ thuộc Internet.
-
-Không phụ thuộc URL.
-
-Không phụ thuộc Prompt dài.
+AI đóng vai trò Runtime Engine.
 
 ---
 
-# 2. Triết lý
+# 2. Mục tiêu
+
+* Không hardcode game.
+* Không hardcode prompt.
+* Không sửa runtime khi thêm game mới.
+* Mọi game đều là một Project Markdown.
+* Runtime chỉ đọc project rồi chạy.
+
+---
+
+# 3. Runtime
+
+Khởi động bằng:
+
+```bash
+npx mgr
+```
+
+hoặc
+
+```bash
+npx mgr play ./minecraft
+```
+
+AI Agent có quyền:
+
+* Read File
+* Write File
+* Search File
+* Watch File
+* Reload Module
+
+---
+
+# 4. Kiến trúc
+
+Player
+
+↓
+
+AI Runtime
+
+↓
+
+Filesystem
+
+↓
+
+Markdown Project
+
+↓
+
+Render UI
+
+---
+
+# 5. Triết lý
 
 Everything is Markdown.
 
@@ -37,12 +85,6 @@ Game
 Markdown
 
 World
-
-↓
-
-Markdown
-
-Save
 
 ↓
 
@@ -60,112 +102,51 @@ Logic
 
 Markdown
 
-AI chỉ đọc và thực thi.
+Save
+
+↓
+
+Markdown
+
+Assets
+
+↓
+
+Markdown Metadata
 
 ---
 
-# 3. Runtime
+# 6. Project Structure
 
-Runtime chạy bằng
+```text
+project/
 
-```bash
-npx mgr
-```
+manifest.game.md
 
-hoặc
+runtime.lock
 
-```bash
-npx minecraft-text
-```
+package.md
 
-AI Agent nhận quyền:
+core/
 
-* Read File
-* Write File
-* Search File
-* Reload Module
+modules/
 
-Không cần HTTP.
+schemas/
 
----
+assets/
 
-# 4. Kiến trúc
+cache/
 
-```
-Player
+logs/
 
-↓
-
-AI Runtime
-
-↓
-
-Filesystem
-
-↓
-
-Markdown Modules
-
-↓
-
-Render UI
+saves/
 ```
 
 ---
 
-# 5. Khởi động
+# 7. Core
 
-Runtime chỉ Load:
-
-manifest.md
-
-↓
-
-core/api.md
-
-↓
-
-core/ui.md
-
-↓
-
-core/world.md
-
-↓
-
-core/logic_core.md
-
-Sau đó chờ Input.
-
----
-
-# 6. Filesystem
-
-```
-/
-
-manifest.md
-
-/core
-
-/modules
-
-/saves
-
-/assets
-
-/cache
-
-/logs
-
-/schemas
-```
-
----
-
-# 7. Cấu trúc thư mục
-
-```
+```text
 core/
 
 api.md
@@ -179,81 +160,109 @@ world.md
 schema.md
 ```
 
-```
-modules/
-
-blocks/
-
-items/
-
-recipes/
-
-combat/
-
-villagers/
-
-mobs/
-
-biomes/
-
-dimensions/
-
-quests/
-
-events/
-
-simulation/
-```
-
-```
-saves/
-
-player.md
-
-world.md
-
-chunks/
-
-events/
-```
-
-```
-cache/
-
-loaded_modules.json
-
-context.json
-```
+Runtime luôn Load toàn bộ Core.
 
 ---
 
 # 8. Manifest
 
-Manifest là Entry Point.
+manifest.game.md là Entry Point.
 
-Chứa:
+Bao gồm:
 
-Version
+* Name
+* Version
+* Description
+* Core
+* Modules
+* Schema Version
+* Capabilities
+* Dependencies
 
-Game
-
-Capabilities
-
-Core
-
-Directories
-
-Dependencies
-
-Schema Version
-
-Không chứa Logic.
+Manifest không chứa Logic.
 
 ---
 
-# 9. API
+# 9. Package
 
-Định nghĩa Runtime.
+package.md định nghĩa Project.
+
+Ví dụ
+
+* Name
+* Author
+* Runtime Version
+* License
+* Tags
+* Dependencies
+
+Cho phép cài đặt.
+
+Ví dụ
+
+```bash
+npx mgr install minecraft
+```
+
+---
+
+# 10. Runtime Lock
+
+runtime.lock lưu:
+
+* Module đã Load
+* Version
+* Hash
+* Dependency đã Resolve
+* Runtime Cache
+
+Cho phép Resume ngay lập tức.
+
+---
+
+# 11. Startup
+
+Runtime khởi động:
+
+manifest
+
+↓
+
+runtime.lock
+
+↓
+
+api
+
+↓
+
+ui
+
+↓
+
+world
+
+↓
+
+logic_core
+
+↓
+
+schema
+
+↓
+
+Render
+
+↓
+
+Wait Input
+
+---
+
+# 12. API
+
+Định nghĩa vòng đời Runtime.
 
 Input
 
@@ -263,19 +272,27 @@ Intent
 
 ↓
 
-Router
+Capability Check
 
 ↓
 
-Module Discovery
+Discovery
+
+↓
+
+Dependency Resolve
+
+↓
+
+Load
+
+↓
+
+Validate
 
 ↓
 
 Simulation
-
-↓
-
-Tick
 
 ↓
 
@@ -291,11 +308,17 @@ Render
 
 ---
 
-# 10. UI
+# 13. UI
 
-UI không chứa dữ liệu.
+UI chỉ định nghĩa Layout.
 
-Chỉ định nghĩa Layout.
+Không chứa Data.
+
+Có thể thay Theme.
+
+Không sửa Runtime.
+
+Ví dụ:
 
 HUD
 
@@ -309,15 +332,11 @@ Events
 
 Command
 
-Có thể thay Theme.
-
-Không sửa Engine.
-
 ---
 
-# 11. Logic Core
+# 14. Logic Core
 
-Luật áp dụng cho toàn Game.
+Logic áp dụng toàn Runtime.
 
 Ví dụ:
 
@@ -329,9 +348,9 @@ Vision
 
 Time
 
-Save Priority
-
 Simulation Order
+
+Priority
 
 Không chứa Combat.
 
@@ -339,33 +358,35 @@ Không chứa Craft.
 
 ---
 
-# 12. Capability System
+# 15. Capability System
 
-Manifest định nghĩa Game hỗ trợ gì.
+Manifest định nghĩa Game hỗ trợ.
 
 Ví dụ
 
-Craft
-
 Mine
+
+Craft
 
 Combat
 
+Sleep
+
 Trade
 
-Sleep
+Fish
 
 Nếu Player gọi tính năng không tồn tại.
 
-Runtime trả lỗi.
+Runtime dừng ngay.
 
 Không Load Module.
 
 ---
 
-# 13. Dependency System
+# 16. Dependency System
 
-Mỗi Module có:
+Module có:
 
 Depends
 
@@ -373,31 +394,13 @@ Requires
 
 Exports
 
-Runtime tự Load Dependency.
-
-Ví dụ
-
-Combat
-
-↓
-
-Items
-
-↓
-
-Mobs
-
-↓
-
-Events
+Runtime tự Resolve.
 
 ---
 
-# 14. Module Discovery
+# 17. Module Discovery
 
-Runtime không cần Registry cứng.
-
-Scan filesystem.
+Runtime Scan filesystem.
 
 Ví dụ
 
@@ -409,23 +412,27 @@ recipes/
 
 ↓
 
-Load Metadata
+Metadata
 
-Không cần khai báo từng file.
+↓
+
+Cache
+
+Không cần Registry tĩnh.
 
 ---
 
-# 15. Metadata
+# 18. Metadata
 
-Mọi Module đều bắt buộc.
+Mọi Module đều có.
 
 Version
 
 Author
 
-Depends
-
 Tags
+
+Depends
 
 Priority
 
@@ -433,99 +440,71 @@ Exports
 
 Runtime chỉ đọc Metadata trước.
 
-Không đọc toàn Module.
-
 ---
 
-# 16. Schema
+# 19. Schema
 
-Schema định nghĩa Format.
+Schema định nghĩa chuẩn.
 
 Recipe
 
-Mob
-
 Block
+
+Mob
 
 Quest
 
 UI
 
-Save
-
 Chunk
 
-Module không đúng Schema.
+Save
 
-Không được Load.
-
----
-
-# 17. Validation
-
-Runtime Validate trước.
-
-Nếu lỗi.
+Module sai Schema.
 
 Không Load.
 
-Ví dụ.
+---
 
-Recipe thiếu Output.
+# 20. Validation
 
-↓
+Runtime Validate.
 
-Invalid.
+Nếu thiếu trường bắt buộc.
+
+Không Load.
+
+Không Simulation.
 
 ---
 
-# 18. Registry
+# 21. Dynamic Registry
 
-Runtime tạo Registry động.
+Runtime sinh Registry trong Cache.
 
-Ví dụ
-
-Recipe
-
-↓
-
-File
-
-Mob
-
-↓
-
-File
-
-Block
-
-↓
-
-File
-
-Registry chỉ Cache.
+Registry chỉ phục vụ Search.
 
 Không phải Source of Truth.
 
 ---
 
-# 19. Lazy Loading
+# 22. Lazy Loading
 
 Module chỉ Load khi cần.
 
-Ví dụ.
-
-Craft
-
-↓
-
-Recipes
+Ví dụ
 
 Mine
 
 ↓
 
 Blocks
+
+Craft
+
+↓
+
+Recipes
 
 Combat
 
@@ -541,37 +520,35 @@ Villager
 
 ---
 
-# 20. Cache
+# 23. Cache
 
 Module đã Load.
 
 Không đọc lại.
 
-Chỉ Reload khi:
+Chỉ Reload nếu:
 
-Version đổi.
-
-File đổi.
-
-Runtime Reload.
+* Version đổi
+* File đổi
+* Runtime Reload
 
 ---
 
-# 21. Hot Reload
+# 24. Hot Reload
 
-Nếu Module thay đổi.
+Theo dõi thay đổi file.
 
-Runtime chỉ Reload Module đó.
+Reload đúng Module.
 
-Không Restart.
+Không Restart Runtime.
 
 ---
 
-# 22. Event Bus
+# 25. Event Bus
 
 Runtime không gọi Module trực tiếp.
 
-Mọi thay đổi đều qua Event.
+Mọi thay đổi đều phát Event.
 
 Ví dụ
 
@@ -581,17 +558,17 @@ ITEM_GAIN
 
 ENTITY_DEATH
 
+QUEST_COMPLETE
+
 PLAYER_SLEEP
 
 WEATHER_CHANGE
 
-Các Module tự Subscribe.
+Module tự Subscribe Event.
 
 ---
 
-# 23. Simulation
-
-Simulation chạy theo Tick.
+# 26. Simulation
 
 Player
 
@@ -621,39 +598,43 @@ Render
 
 ---
 
-# 24. Chunk
+# 27. Chunk System
 
-Chunk chỉ sinh khi cần.
+Chunk chỉ Generate khi cần.
 
 Chunk ngoài phạm vi.
 
 Không Tick.
 
-Chunk đã sinh.
+Chunk đã Generate.
 
 Không Generate lại.
 
 ---
 
-# 25. Save
+# 28. Save
 
-Save không chứa Logic.
+Save chỉ chứa State.
 
-Chỉ chứa State.
+Không chứa Logic.
+
+Ví dụ
 
 Player
 
 World
 
+Inventory
+
 Chunk
 
-Events
+Quest
 
-Inventory
+Event
 
 ---
 
-# 26. Save Diff
+# 29. Save Diff
 
 Runtime ghi Delta.
 
@@ -669,96 +650,101 @@ Sau đó Merge.
 
 ---
 
-# 27. Snapshot
+# 30. Snapshot
 
-Runtime có Snapshot.
+Snapshot theo thời gian.
 
 Ví dụ
+
+save_day1
 
 save_day10
 
 save_day20
 
-Rollback được.
+Rollback bất kỳ Snapshot.
 
 ---
 
-# 28. Seed
+# 31. Seed
 
-World
+World Seed
 
-Seed riêng.
+Loot Seed
 
-Loot
+Mob Seed
 
-Seed riêng.
-
-Mob
-
-Seed riêng.
+Weather Seed
 
 Random luôn Deterministic.
 
 ---
 
-# 29. Permission
+# 32. Permission
 
-Module chỉ được sửa Resource được phép.
+Module chỉ được sửa Resource được cấp.
 
 Ví dụ
 
 Combat
 
+↓
+
+Inventory
+
+↓
+
+Health
+
 Không được sửa UI.
-
-Recipe
-
-Không được sửa Chunk.
 
 ---
 
-# 30. Context
+# 33. Context
 
-Runtime luôn giữ Context.
+Runtime luôn giữ.
 
 Loaded Modules
 
 Current Chunk
 
-Recent Events
+Inventory
 
-Current Inventory
+Recent Events
 
 Current Tick
 
-Giảm phải đọc lại.
+Giảm số lần đọc lại.
 
 ---
 
-# 31. Logging
+# 34. Logging
 
-Runtime lưu.
+Runtime tạo.
 
 Action Log
 
-Error Log
-
 Load Log
 
-Event Log
+Error Log
 
 Debug Log
 
+Event Log
+
 ---
 
-# 32. File Extension
+# 35. File Convention
 
-Đề xuất.
+Ví dụ
 
-```
 oak.block.md
 
+stone.block.md
+
 zombie.mob.md
+
+cow.mob.md
 
 basic.recipe.md
 
@@ -769,13 +755,12 @@ layout.ui.md
 world.save.md
 
 manifest.game.md
-```
 
-AI nhận diện nhanh.
+Runtime nhận diện bằng hậu tố.
 
 ---
 
-# 33. Runtime Loop
+# 36. Runtime Loop
 
 Input
 
@@ -797,7 +782,7 @@ Dependency Resolve
 
 ↓
 
-Load
+Load Metadata
 
 ↓
 
@@ -805,11 +790,15 @@ Validate
 
 ↓
 
+Load Module
+
+↓
+
 Simulation
 
 ↓
 
-Event Bus
+Publish Event
 
 ↓
 
@@ -829,51 +818,80 @@ Wait Input
 
 ---
 
-# 34. Minecraft Edition
+# 37. Module Contract
+
+Mọi Module phải:
+
+* Có Metadata
+* Theo Schema
+* Có Version
+* Có Permission
+* Có Dependency
+* Validate thành công
+
+Nếu không.
+
+Runtime từ chối Load.
+
+---
+
+# 38. Minecraft Project
 
 Minecraft chỉ là một Project.
 
-```
+```text
 minecraft/
 
 manifest.game.md
+
+package.md
+
+runtime.lock
 
 core/
 
 modules/
 
-saves/
+schemas/
 
 assets/
+
+cache/
+
+logs/
+
+saves/
 ```
 
 Runtime không biết Minecraft.
 
-Runtime chỉ biết Markdown.
+Runtime chỉ biết Project Markdown.
 
 ---
 
-# 35. Mục tiêu cuối
+# 39. Thiết kế mở
 
 Runtime phải đủ tổng quát để chạy:
 
 Minecraft
 
-Stardew Valley
-
 Terraria
 
-Pokemon
+Stardew Valley
 
-Game RPG tự tạo
+Pokémon
 
 Visual Novel
+
+RPG
 
 Survival
 
 Strategy
 
-Chỉ bằng cách thay Module Markdown.
+Simulator
+
+Chỉ bằng cách thay Project.
 
 Không sửa Runtime.
 
@@ -881,4 +899,26 @@ Không sửa Prompt.
 
 Không sửa AI.
 
-AI chỉ đọc Project rồi vận hành.
+---
+
+# 40. Nguyên tắc cốt lõi
+
+1. Runtime không chứa luật chơi.
+
+2. Project là nguồn dữ liệu duy nhất.
+
+3. Mọi dữ liệu đều có Schema.
+
+4. Mọi thay đổi đều đi qua Event Bus.
+
+5. Runtime luôn Lazy Load.
+
+6. Save chỉ chứa State.
+
+7. Runtime luôn Deterministic.
+
+8. Runtime hỗ trợ Hot Reload.
+
+9. Runtime luôn Validate trước khi Load.
+
+10. Một Runtime có thể chạy mọi game nếu Project tuân thủ chuẩn MGR.
